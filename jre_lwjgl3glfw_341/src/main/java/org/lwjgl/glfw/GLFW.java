@@ -1456,4 +1456,124 @@ public class GLFW
     public static void glfwSetPreeditCursorRectangle(@NativeType("GLFWwindow *") long window, int x, int y, int w, int h) { }
     public static void glfwResetPreeditText(@NativeType("GLFWwindow *") long window) { }
     public static @Nullable IntBuffer glfwGetPreeditCandidate(@NativeType("GLFWwindow *") long window, int index) { return null; }
+
+    // ---- QuestCraft: GLFW 3.4 functions Minecraft 26.2 can call that the stub lacked ----
+    // (26.2 calls glfwGetMonitorName from Monitor.queryMonitorName and crashed with NoSuchMethodError)
+
+    private static final Map<Long, Long> sMonitorUserPointers = new HashMap<>();
+    private static final Map<Long, Long> sWindowUserPointers = new HashMap<>();
+    private static float sWindowOpacity = 1.0f;
+
+    @Nullable
+    @NativeType("char const *")
+    public static String glfwGetMonitorName(@NativeType("GLFWmonitor *") long monitor) {
+        return "Quest";
+    }
+
+    public static void glfwSetMonitorUserPointer(@NativeType("GLFWmonitor *") long monitor, @NativeType("void *") long pointer) {
+        sMonitorUserPointers.put(monitor, pointer);
+    }
+
+    @NativeType("void *")
+    public static long glfwGetMonitorUserPointer(@NativeType("GLFWmonitor *") long monitor) {
+        Long pointer = sMonitorUserPointers.get(monitor);
+        return pointer == null ? NULL : pointer;
+    }
+
+    public static void glfwGetMonitorPhysicalSize(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("int *") IntBuffer widthMM, @Nullable @NativeType("int *") IntBuffer heightMM) {
+        // roughly a 24" 16:9 screen, only used for DPI guesses
+        if (widthMM != null) widthMM.put(widthMM.position(), 531);
+        if (heightMM != null) heightMM.put(heightMM.position(), 299);
+    }
+
+    public static void glfwGetMonitorPhysicalSize(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("int *") int[] widthMM, @Nullable @NativeType("int *") int[] heightMM) {
+        if (widthMM != null) widthMM[0] = 531;
+        if (heightMM != null) heightMM[0] = 299;
+    }
+
+    public static void glfwGetMonitorContentScale(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("float *") FloatBuffer xscale, @Nullable @NativeType("float *") FloatBuffer yscale) {
+        if (xscale != null) xscale.put(xscale.position(), 1.0f);
+        if (yscale != null) yscale.put(yscale.position(), 1.0f);
+    }
+
+    public static void glfwGetMonitorContentScale(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
+        if (xscale != null) xscale[0] = 1.0f;
+        if (yscale != null) yscale[0] = 1.0f;
+    }
+
+    public static void glfwGetWindowContentScale(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("float *") FloatBuffer xscale, @Nullable @NativeType("float *") FloatBuffer yscale) {
+        if (xscale != null) xscale.put(xscale.position(), 1.0f);
+        if (yscale != null) yscale.put(yscale.position(), 1.0f);
+    }
+
+    public static void glfwGetWindowContentScale(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
+        if (xscale != null) xscale[0] = 1.0f;
+        if (yscale != null) yscale[0] = 1.0f;
+    }
+
+    public static void glfwGetWindowPos(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("int *") IntBuffer xpos, @Nullable @NativeType("int *") IntBuffer ypos) {
+        if (xpos != null) xpos.put(xpos.position(), 0);
+        if (ypos != null) ypos.put(ypos.position(), 0);
+    }
+
+    public static void glfwGetWindowFrameSize(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("int *") IntBuffer left, @Nullable @NativeType("int *") IntBuffer top, @Nullable @NativeType("int *") IntBuffer right, @Nullable @NativeType("int *") IntBuffer bottom) {
+        if (left != null) left.put(left.position(), 0);
+        if (top != null) top.put(top.position(), 0);
+        if (right != null) right.put(right.position(), 0);
+        if (bottom != null) bottom.put(bottom.position(), 0);
+    }
+
+    @NativeType("GLFWwindow *")
+    public static long glfwCreateWindow(int width, int height, @NativeType("char const *") ByteBuffer title, @NativeType("GLFWmonitor *") long monitor, @NativeType("GLFWwindow *") long share) {
+        return glfwCreateWindow(width, height, memUTF8(title), monitor, share);
+    }
+
+    public static float glfwGetWindowOpacity(@NativeType("GLFWwindow *") long window) {
+        return sWindowOpacity;
+    }
+
+    public static void glfwSetWindowOpacity(@NativeType("GLFWwindow *") long window, float opacity) {
+        sWindowOpacity = opacity;
+    }
+
+    public static void glfwSetWindowUserPointer(@NativeType("GLFWwindow *") long window, @NativeType("void *") long pointer) {
+        sWindowUserPointers.put(window, pointer);
+    }
+
+    @NativeType("void *")
+    public static long glfwGetWindowUserPointer(@NativeType("GLFWwindow *") long window) {
+        Long pointer = sWindowUserPointers.get(window);
+        return pointer == null ? NULL : pointer;
+    }
+
+    // the window is the headset view, these have nothing to change
+    public static void glfwSetWindowAspectRatio(@NativeType("GLFWwindow *") long window, int numer, int denom) {}
+    public static void glfwIconifyWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwRestoreWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwMaximizeWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwHideWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwFocusWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwSetGamma(@NativeType("GLFWmonitor *") long monitor, float gamma) {}
+    public static void glfwInitAllocator(@Nullable @NativeType("GLFWallocator const *") GLFWAllocator allocator) {}
+
+    @Nullable
+    @NativeType("unsigned char const *")
+    public static ByteBuffer glfwGetJoystickHats(int jid) {
+        return null;
+    }
+
+    @NativeType("GLFWglproc")
+    public static long glfwGetProcAddress(@NativeType("char const *") CharSequence procname) {
+        try {
+            org.lwjgl.system.FunctionProvider provider = org.lwjgl.opengl.GL.getFunctionProvider();
+            return provider == null ? NULL : provider.getFunctionAddress(procname);
+        } catch (Throwable t) {
+            return NULL;
+        }
+    }
+
+    @NativeType("GLFWglproc")
+    public static long glfwGetProcAddress(@NativeType("char const *") ByteBuffer procname) {
+        return glfwGetProcAddress(memASCII(procname));
+    }
 }
