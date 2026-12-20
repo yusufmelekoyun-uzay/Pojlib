@@ -19,7 +19,10 @@ def mergedModules = [
         "lwjgl-tinyfd.jar",
         "lwjgl-jemalloc.jar",
         "lwjgl-freetype.jar",
-        "lwjgl-nanovg.jar"
+        "lwjgl-nanovg.jar",
+        // Minecraft 26.2 loads com.mojang.blaze3d.vulkan.VulkanBackend while picking a graphics backend,
+        // even with OpenGL preferred; only its Java classes are needed (downloaded in CI, see test-apk.yml)
+        "lwjgl-vulkan.jar"
 ]
 
 configurations {

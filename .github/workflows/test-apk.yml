@@ -28,6 +28,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Java classes of LWJGL's Vulkan binding (no natives), merged into the 3.4.1 LWJGL bundle
+      - name: Get lwjgl-vulkan 3.4.1
+        run: |
+          curl -sSfL -o jre_lwjgl3glfw_341/libs/lwjgl-vulkan.jar \
+            https://repo1.maven.org/maven2/org/lwjgl/lwjgl-vulkan/3.4.1/lwjgl-vulkan-3.4.1.jar
+          unzip -l jre_lwjgl3glfw_341/libs/lwjgl-vulkan.jar | grep -q "org/lwjgl/vulkan/VkPhysicalDeviceProperties2.class"
+
       - name: Build Pojlib AAR
         run: |
           chmod +x gradlew
