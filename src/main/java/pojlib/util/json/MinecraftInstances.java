@@ -57,6 +57,8 @@ public class MinecraftInstances {
             obj.addProperty("disableGarbageCollectorMessage", "true");
             obj.addProperty("vrHotswitchingEnabled", "false");
             obj.addProperty("seated", "false");
+            // Multiview renders both eyes into one layered texture; LTW (GL -> GLES) can't, the headset stays black
+            obj.addProperty("enableMultiview", "false");
 
             GsonUtils.objectToJsonFile(config.getAbsolutePath(), obj);
         } catch (Exception e) {

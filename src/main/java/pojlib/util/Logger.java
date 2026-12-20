@@ -38,11 +38,13 @@ public class Logger {
         // QuestCraft: when the game crashes natively the whole app closes and the log screen goes with it.
         // Keep the previous run's full log as latestlog-onceki.txt and show its last lines on the next start.
         java.util.List<String> previousTail = null;
+        java.util.List<String> previousProblems = null;
         if (mFullLogFile.isFile() && mFullLogFile.length() > 0) {
             File previous = new File(mFullLogFile.getParentFile(), "latestlog-onceki.txt");
             previous.delete();
             if (mFullLogFile.renameTo(previous)) {
                 previousTail = readTail(previous, 30);
+                previousProblems = readProblems(previous, 25);
             }
         }
         try {
@@ -54,6 +56,15 @@ public class Logger {
             mFullStream = new PrintStream(mFullLogFile.getAbsolutePath());
         } catch (IOException e) {
             e.printStackTrace();
+        }
+        if (previousProblems != null && !previousProblems.isEmpty() && mLogStream != null) {
+            writeBoth("<b>" + color(YELLOW, "--- ONCEKI CALISMADAKI HATA/UYARI SATIRLARI ---") + "</b>");
+            for (String line : previousProblems) {
+                if (line.length() > 200) {
+                    line = line.substring(0, 200) + "...";
+                }
+                writeBoth(color(RED, line.replaceAll("</?(b|noparse|color[^>]*)>", "")));
+            }
         }
         if (previousTail != null && mLogStream != null) {
             writeBoth("<b>" + color(YELLOW, "--- ONCEKI CALISMANIN SON SATIRLARI (latestlog-onceki.txt) ---") + "</b>");
@@ -145,6 +156,34 @@ public class Logger {
             FileUtil.write(shown.getPath(), newest.getName().getBytes());
         } catch (IOException ignored) {
         }
+    }
+
+    // last `count` warning/error lines of a log, skipping stack frames and repeats
+    private static java.util.List<String> readProblems(File file, int count) {
+        Pattern problem = Pattern.compile("(?i)(/WARN\\]|/ERROR\\]|exception|error|failed|XR_ERROR|GL_INVALID|unsupported|not supported)");
+        java.util.ArrayDeque<String> lines = new java.util.ArrayDeque<>();
+        String last = null;
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String trimmed = line.trim();
+                if (trimmed.startsWith("at ") || trimmed.startsWith("...") || !problem.matcher(line).find()) {
+                    continue;
+                }
+                String key = trimmed.replaceAll("^\\[[0-9:]+\\] ", "");
+                if (key.equals(last)) {
+                    continue;
+                }
+                last = key;
+                lines.addLast(line);
+                if (lines.size() > count) {
+                    lines.removeFirst();
+                }
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        return new java.util.ArrayList<>(lines);
     }
 
     private static java.util.List<String> readTail(File file, int count) {
