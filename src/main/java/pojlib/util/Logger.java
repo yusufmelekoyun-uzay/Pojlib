@@ -67,9 +67,84 @@ public class Logger {
             }
             writeBoth("<b>" + color(YELLOW, "--- ONCEKI CALISMA SONU ---") + "</b>");
         }
+        if (mLogStream != null) {
+            showNewestCrashReport();
+        }
         mProgress = 0;
         mErrorShown = false;
         mRecentErrors.clear();
+    }
+
+    /**
+     * QuestCraft: shows the start of the newest Minecraft crash report (description, exception, first stack
+     * frames) once, so it can be read in the headset without a file manager.
+     */
+    private void showNewestCrashReport() {
+        File instances = new File(Constants.USER_HOME, "instances");
+        File[] dirs = instances.listFiles();
+        if (dirs == null) {
+            return;
+        }
+        File newest = null;
+        for (File dir : dirs) {
+            File[] reports = new File(dir, "crash-reports").listFiles((d, name) -> name.endsWith(".txt"));
+            if (reports == null) {
+                continue;
+            }
+            for (File report : reports) {
+                if (newest == null || report.lastModified() > newest.lastModified()) {
+                    newest = report;
+                }
+            }
+        }
+        if (newest == null) {
+            return;
+        }
+        File shown = new File(Constants.USER_HOME, "crash-report-gosterildi.txt");
+        try {
+            if (shown.isFile() && FileUtil.read(shown.getPath()).trim().equals(newest.getName())) {
+                return;
+            }
+        } catch (IOException ignored) {
+        }
+
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(newest))) {
+            String line;
+            boolean started = false;
+            int frames = 0;
+            while ((line = reader.readLine()) != null && lines.size() < 40) {
+                if (!started) {
+                    started = line.startsWith("Description:");
+                    if (!started) {
+                        continue;
+                    }
+                }
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                if (line.trim().startsWith("at ")) {
+                    if (++frames > 14) {
+                        continue;
+                    }
+                } else if (line.startsWith("A detailed walkthrough")) {
+                    break;
+                }
+                lines.add(line.length() > 200 ? line.substring(0, 200) + "..." : line);
+            }
+        } catch (IOException e) {
+            return;
+        }
+        writeBoth("<b>" + color(YELLOW, "--- SON COKME RAPORU: " + newest.getParentFile().getParentFile().getName()
+            + "/" + newest.getName() + " ---") + "</b>");
+        for (String line : lines) {
+            writeBoth(color(RED, line));
+        }
+        writeBoth("<b>" + color(YELLOW, "--- COKME RAPORU SONU ---") + "</b>");
+        try {
+            FileUtil.write(shown.getPath(), newest.getName().getBytes());
+        } catch (IOException ignored) {
+        }
     }
 
     private static java.util.List<String> readTail(File file, int count) {
