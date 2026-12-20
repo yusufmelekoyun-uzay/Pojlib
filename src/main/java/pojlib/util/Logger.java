@@ -35,6 +35,16 @@ public class Logger {
     }
 
     private void openFiles() {
+        // QuestCraft: when the game crashes natively the whole app closes and the log screen goes with it.
+        // Keep the previous run's full log as latestlog-onceki.txt and show its last lines on the next start.
+        java.util.List<String> previousTail = null;
+        if (mFullLogFile.isFile() && mFullLogFile.length() > 0) {
+            File previous = new File(mFullLogFile.getParentFile(), "latestlog-onceki.txt");
+            previous.delete();
+            if (mFullLogFile.renameTo(previous)) {
+                previousTail = readTail(previous, 30);
+            }
+        }
         try {
             mLogFile.delete();
             mLogFile.createNewFile();
@@ -45,9 +55,40 @@ public class Logger {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        if (previousTail != null && mLogStream != null) {
+            writeBoth("<b>" + color(YELLOW, "--- ONCEKI CALISMANIN SON SATIRLARI (latestlog-onceki.txt) ---") + "</b>");
+            for (String line : previousTail) {
+                if (line.length() > 200) {
+                    line = line.substring(0, 200) + "...";
+                }
+                // strip the color tags the previous run wrote itself
+                line = line.replaceAll("</?(b|noparse|color[^>]*)>", "");
+                writeBoth(color(DARK_RED, line));
+            }
+            writeBoth("<b>" + color(YELLOW, "--- ONCEKI CALISMA SONU ---") + "</b>");
+        }
         mProgress = 0;
         mErrorShown = false;
         mRecentErrors.clear();
+    }
+
+    private static java.util.List<String> readTail(File file, int count) {
+        java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>();
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                tail.addLast(line);
+                if (tail.size() > count) {
+                    tail.removeFirst();
+                }
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        return new java.util.ArrayList<>(tail);
     }
 
     private static final class SLoggerSingletonHolder {
