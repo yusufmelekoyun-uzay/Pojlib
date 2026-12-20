@@ -25,7 +25,8 @@ public class Constants {
     public static final String MC_PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile";
 
     public static final String MINOTAR_URL = "https://minotar.net";
-    public static final String GIT_BRANCH = "questcraft-26-test"; // test build: lists come from kelvinalumotos/Pojlib
+    public static final String GIT_OWNER = "yusufmelekoyun-uzay";
+    public static final String GIT_BRANCH = "uyumlu-26.2"; // mod and version lists come from GIT_OWNER/Pojlib
     public static String USER_HOME;
 
     public static void initConstants(Activity activity) {

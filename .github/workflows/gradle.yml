@@ -8,10 +8,8 @@
 name: Build Pojlib
 
 on:
+  # needs QuestCraft's signing secrets; the APK for this fork is built by test-apk.yml
   workflow_dispatch:
-  push:
-  pull_request:
-    branches: [ "master", "QuestCraft" ]
 
 permissions:
   contents: read

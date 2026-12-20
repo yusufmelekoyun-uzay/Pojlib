@@ -38,8 +38,8 @@ public class Installer {
         File jre = new File(runtimeDir);
         String jreURL = "https://github.com/QuestCraftPlusPlus/android-openjdk-build-multiarch/releases/latest/download/" + runtime + ".zip";
         if (runtime.equals("JRE-25")) {
-            // test build: the Java 25 runtime is only published on the fork
-            jreURL = "https://github.com/kelvinalumotos/android-openjdk-build-multiarch/releases/download/jre-25.0.5-2/JRE-25.zip";
+            // Java 25 for Minecraft 26.x, built from source in GIT_OWNER's android-openjdk-build-multiarch fork
+            jreURL = "https://github.com/" + pojlib.util.Constants.GIT_OWNER + "/android-openjdk-build-multiarch/releases/download/jre25/JRE-25.zip";
         }
 
         // Records which download a runtime came from, so a fixed or updated build replaces it.

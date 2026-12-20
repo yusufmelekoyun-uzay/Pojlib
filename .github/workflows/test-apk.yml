@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - questcraft-26-test
+      - uyumlu-26.2
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -68,17 +68,17 @@ jobs:
             echo "$TEST_KEYSTORE_B64" | base64 -d > test.keystore
           elif [ ! -f test.keystore ]; then
             keytool -genkeypair -keystore test.keystore -storepass questcraft-test -keypass questcraft-test \
-              -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=QuestCraft 26.1 test build"
+              -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=QuestCraft 26.2 uyumlu"
           fi
           "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks test.keystore --ks-pass pass:questcraft-test --key-pass pass:questcraft-test \
-            --ks-key-alias test --out QCXR-26.1.2-test.apk aligned.apk
-          "$BT/apksigner" verify QCXR-26.1.2-test.apk
+            --ks-key-alias test --out QCXR-26.2-uyumlu.apk aligned.apk
+          "$BT/apksigner" verify QCXR-26.2-uyumlu.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: QCXR-26.1.2-test
-          path: QCXR-26.1.2-test.apk
+          name: QCXR-26.2-uyumlu
+          path: QCXR-26.2-uyumlu.apk
 
       - name: Keep the key for the next build
         if: ${{ env.TEST_KEYSTORE_B64 == '' }}
@@ -86,3 +86,14 @@ jobs:
         with:
           name: test-keystore
           path: test.keystore
+
+      # A fixed download link for the phone:
+      # https://github.com/<owner>/Pojlib/releases/download/apk-26.2/QCXR-26.2-uyumlu.apk
+      - name: Publish the APK as release apk-26.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-26.2 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create apk-26.2 QCXR-26.2-uyumlu.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "QuestCraft 26.2 (sunucu uyumlu)" \
+            --notes "QuestCraft 6.0.0 APK with this branch's Pojlib (Minecraft 26.2, Java 25, LWJGL 3.4.1). Built from ${GITHUB_SHA}."

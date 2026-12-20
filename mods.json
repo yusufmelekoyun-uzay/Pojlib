@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "name": "26.2",
+      "coreMods": [
+        {
+          "slug": "Vivecraft",
+          "version": "1.3.15-uyumlu-1",
+          "download_link": "https://github.com/yusufmelekoyun-uzay/VivecraftMod/releases/download/26.2-uyumlu/vivecraft-26.2-uyumlu-fabric.jar"
+        },
+        {
+          "slug": "Fabric-API",
+          "version": "0.161.2",
+          "download_link": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar"
+        }
+      ],
+      "defaultMods": [
+        {
+          "slug": "Sodium",
+          "version": "mc26.2-0.9.4-fabric",
+          "download_link": "https://cdn.modrinth.com/data/AANobbMI/versions/ptevCkYt/sodium-fabric-0.9.4%2Bmc26.2.jar"
+        }
+      ]
+    },
+    {
       "name": "26.1.2",
       "coreMods": [
         {
