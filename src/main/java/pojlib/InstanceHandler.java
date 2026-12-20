@@ -339,10 +339,39 @@ public class InstanceHandler {
         try {
             API.currentInstance = instance;
             JREUtils.redirectAndPrintJRELog();
+            forceOpenGL(instance);
             VLoader.setAndroidInitInfo(activity);
             JREUtils.launchJavaVM(activity, instance.generateLaunchArgs(account), instance);
         } catch (Throwable e) {
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * Minecraft 26.2+ has a Vulkan backend. The renderer QuestCraft uses (LTW) translates OpenGL to GLES only,
+     * so Vulkan must never be picked: pin the graphics API to OpenGL before every launch.
+     */
+    private static void forceOpenGL(MinecraftInstances.Instance instance) {
+        File options = new File(instance.gameDir, "options.txt");
+        String setting = "preferredGraphicsBackend:\"opengl\"";
+        try {
+            java.util.List<String> lines = options.exists()
+                ? new java.util.ArrayList<>(Files.readAllLines(options.toPath()))
+                : new java.util.ArrayList<>();
+            boolean found = false;
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).startsWith("preferredGraphicsBackend:")) {
+                    lines.set(i, setting);
+                    found = true;
+                }
+            }
+            if (!found) {
+                lines.add(setting);
+            }
+            Files.write(options.toPath(), lines);
+            Logger.getInstance().appendToLog("QuestCraft: graphics API pinned to OpenGL (" + options + ")");
+        } catch (IOException e) {
+            Logger.getInstance().appendToLog("QuestCraft: could not pin the graphics API to OpenGL: " + e);
         }
     }
 }
